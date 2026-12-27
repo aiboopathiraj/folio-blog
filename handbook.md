@@ -31,9 +31,9 @@ Endpoints on the single server port (`8501`):
 - `/docs` — FastAPI Swagger UI
 
 ### Dual-Mode Entrypoint (`app.py`)
-`app.py` checks `_has_script_run_context()`:
+`app.py` uses the **Streamlit-parent topology** (`app = st.App(...)` with FastAPI mounted into it via `app.mount("/", api)`), checking `_has_script_run_context()`:
 - When Streamlit runs `app.py` as a UI script (including `AppTest`), `main()` executes `st.navigation(...)`.
-- When imported as an ASGI module (`streamlit run app.py` ASGI discovery, `uvicorn app:app`, or `python app.py`), it builds `streamlit_app = stx.App(APP)`, attaches FastAPI `app = FastAPI(..., lifespan=streamlit_app.lifespan())`, registers `GET /api/health`, and mounts `app.mount("/", streamlit_app)`.
+- When imported as an ASGI module (`streamlit run app.py` ASGI discovery, `uvicorn app:app`, or `python app.py`), `app = st.App(APP, routes=stx.standard_routes(), middleware=stx.standard_middleware())` owns `/` and mounts FastAPI (`GET /api/health`, `/docs`) beside Streamlit's routes via `app.mount("/", api)`.
 
 If using a specific Python/conda environment (e.g., `sf`):
 

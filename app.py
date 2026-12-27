@@ -1,4 +1,4 @@
-"""Folio — Medium-inspired editorial blog (Streamlit Light + streamlit-stx Claude Light + FastAPI)."""
+"""Folio — Medium-inspired editorial blog (Streamlit st.App parent + mounted FastAPI + stx Claude Light)."""
 
 from __future__ import annotations
 
@@ -77,6 +77,33 @@ def main() -> None:
     nav.run()
 
 
+def _create_health_api() -> Any:
+    """Create the lightweight FastAPI sub-app exposing `/api/health`."""
+    try:
+        from fastapi import FastAPI
+    except ImportError:  # pragma: no cover
+        return None
+
+    api_app = FastAPI(title="Folio Editorial Blog API", version="0.1.0")
+
+    @api_app.get("/api/health", tags=["Health"])
+    def api_health() -> dict[str, Any]:
+        """Health check endpoint mounted into the Streamlit app."""
+        init_db()
+        stats = get_library_stats()
+        return {
+            "status": "ok",
+            "service": "folio-blog",
+            "theme": "claude-light",
+            "posts": stats["total"],
+            "published": stats["published"],
+            "drafts": stats["drafts"],
+            "archived": stats["archived"],
+        }
+
+    return api_app
+
+
 def _has_script_run_context() -> bool:
     """True while Streamlit executes this file as a page script."""
     try:
@@ -88,47 +115,17 @@ def _has_script_run_context() -> bool:
 if _has_script_run_context():
     main()
 else:
-    try:
-        from fastapi import FastAPI
-    except ImportError:  # pragma: no cover
-        app = st.App(
-            APP,
-            routes=stx.standard_routes(),
-            middleware=stx.standard_middleware(),
-        )
-        streamlit_app = app
-    else:
-        streamlit_app = cast(st.App, stx.App(APP))
-        # Keep literal FastAPI(...) assignment so Streamlit's AST ASGI discovery finds `app:app`
-        app = FastAPI(
-            title="Folio Editorial Blog API",
-            version="0.1.0",
-            lifespan=streamlit_app.lifespan(),
-        )
-
-        @app.get("/api/health", tags=["Health"])
-        def api_health() -> dict[str, Any]:
-            """Health check endpoint for the mounted FastAPI + Streamlit app."""
-            init_db()
-            stats = get_library_stats()
-            return {
-                "status": "ok",
-                "service": "folio-blog",
-                "theme": "claude-light",
-                "posts": stats["total"],
-                "published": stats["published"],
-                "drafts": stats["drafts"],
-                "archived": stats["archived"],
-            }
-
-        app.mount("/", streamlit_app)
+    # Streamlit-parent topology for Streamlit Cloud: st.App owns `/` and mounts FastAPI at `/`.
+    app = st.App(
+        APP,
+        routes=stx.standard_routes(),
+        middleware=stx.standard_middleware(),
+    )
+    api = _create_health_api()
+    if api is not None:
+        cast(Any, app).mount("/", api)
 
     if __name__ == "__main__":
         host = os.environ.get("HOST", "0.0.0.0")
         port = int(os.environ.get("PORT", "8501"))
-        if isinstance(app, st.App):
-            app.run(config={"server.port": port, "server.address": host})
-        else:
-            import uvicorn
-
-            uvicorn.run(app, host=host, port=port)
+        app.run(config={"server.port": port, "server.address": host})

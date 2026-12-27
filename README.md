@@ -11,7 +11,7 @@ A Medium-inspired blog publishing platform built with **Streamlit** (`base = "li
   - **Write & Modify**: Create new stories or modify any existing post in split/write/preview modes with live reading-time calculation, cover image upload, and automatic revision snapshots.
   - **Upload**: Drag-and-drop single or multiple `.md`, `.markdown`, `.txt`, or `.json` files (with YAML frontmatter parsing) or paste raw Markdown directly.
 - **Manage & Deload Console (`app_pages/manage.py`)**: KPI `stx.bento_grid`, sortable/filterable/selectable `stx.data_grid`, bulk ZIP/JSON deload exports, single-click status updates, and historical revision restore.
-- **Mounted FastAPI + `stx.App` (`app.py`)**: FastAPI serves `/api/health` and `/docs` alongside the mounted Streamlit UI (`app.mount("/", stx.App(APP))`) and `stx.App`'s `/healthz` check on a single port.
+- **Mounted FastAPI on Streamlit (`app.py`)**: Streamlit-parent topology (`app = st.App(APP, routes=stx.standard_routes(), middleware=stx.standard_middleware())` + `app.mount("/", api)`) serving `/api/health`, `/healthz`, and `/docs` alongside the Streamlit UI on a single port (Streamlit Community Cloud ready).
 
 ## Run Locally
 

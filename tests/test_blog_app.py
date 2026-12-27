@@ -188,12 +188,14 @@ def test_apptest_pages_render_without_exception(isolated_db: Path, script_rel: s
 
 
 def test_fastapi_health_and_stx_mount(isolated_db: Path) -> None:
+    import streamlit as st
+
     sys.modules.pop("app", None)
     app_mod = importlib.import_module("app")
 
     assert hasattr(app_mod, "app")
-    assert hasattr(app_mod, "streamlit_app")
-    assert isinstance(app_mod.streamlit_app, stx.App)
+    assert hasattr(app_mod, "api")
+    assert isinstance(app_mod.app, st.App)
 
     with TestClient(app_mod.app) as client:
         resp = client.get("/api/health")
