@@ -1,0 +1,20 @@
+# Python / Tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Runtime SQLite & uploaded cover assets
+data/
+
+# OS / Editor / Agent metadata
+.DS_Store
+.agents/
+.claude/
+
+# Unrelated nested project workspace
+files/

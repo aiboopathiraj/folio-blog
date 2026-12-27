@@ -1,0 +1,12 @@
+[project]
+name = "folio-medium-blog"
+version = "0.1.0"
+description = "Medium-inspired editorial blog platform built with Streamlit and streamlit-stx in Claude Light theme"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.60,<1.70",
+    "streamlit-stx>=1.1.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

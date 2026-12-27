@@ -1,0 +1,37 @@
+# Folio — Claude Light Theme for Streamlit (synced with stx "claude" theme)
+[theme]
+base = "light"
+primaryColor = "#d97757"
+backgroundColor = "#faf9f5"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1a1915"
+font = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+headingFont = "'Iowan Old Style', Georgia, 'Palatino Linotype', 'Book Antiqua', Cambria, serif"
+baseRadius = "0.75rem"
+buttonRadius = "0.488rem"
+borderColor = "#d6d5d1"
+linkColor = "#d97757"
+codeBackgroundColor = "#ffffff"
+redColor = "#ef4444"
+orangeColor = "#f59e0b"
+yellowColor = "#f59e0b"
+greenColor = "#22c55e"
+blueColor = "#3b82f6"
+violetColor = "#c96a4b"
+grayColor = "#74736f"
+showWidgetBorder = true
+paddingTop = "2rem"
+paddingBottom = "3rem"
+
+[theme.sidebar]
+backgroundColor = "#f2efe7"
+secondaryBackgroundColor = "#ece8df"
+textColor = "#1a1915"
+borderColor = "#e5e0d5"
+codeBackgroundColor = "#ffffff"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
