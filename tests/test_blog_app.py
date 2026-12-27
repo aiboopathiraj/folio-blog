@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import io
 import json
 import sys
@@ -10,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -183,3 +185,30 @@ def test_apptest_pages_render_without_exception(isolated_db: Path, script_rel: s
     blog_store.init_db()
     at = AppTest.from_file(str(ROOT / script_rel), default_timeout=15).run()
     assert not at.exception, f"{script_rel} raised: {at.exception}"
+
+
+def test_fastapi_health_and_stx_mount(isolated_db: Path) -> None:
+    sys.modules.pop("app", None)
+    app_mod = importlib.import_module("app")
+
+    assert hasattr(app_mod, "app")
+    assert hasattr(app_mod, "streamlit_app")
+    assert isinstance(app_mod.streamlit_app, stx.App)
+
+    with TestClient(app_mod.app) as client:
+        resp = client.get("/api/health")
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["status"] == "ok"
+        assert payload["service"] == "folio-blog"
+        assert payload["theme"] == "claude-light"
+        assert payload["posts"] == 4
+        assert payload["published"] == 3
+        assert payload["drafts"] == 1
+
+        healthz = client.get("/healthz")
+        assert healthz.status_code == 200
+        assert healthz.json()["status"] == "ok"
+
+        docs = client.get("/docs")
+        assert docs.status_code == 200

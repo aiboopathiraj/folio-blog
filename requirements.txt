@@ -1,2 +1,3 @@
 streamlit>=1.60,<1.70
-streamlit-stx>=1.1.2
+streamlit-stx[app]>=1.1.3
+fastapi>=0.115

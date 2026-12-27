@@ -7,17 +7,33 @@ Welcome to **Folio**, a Medium-inspired editorial blog platform built with **Str
 ## 1. Quick Start
 
 ### Prerequisites
-- Python **3.11+** (tested on Python 3.13.5 with Streamlit `1.67.0` and `streamlit-stx` `1.1.2`)
+- Python **3.11+** (tested on Python 3.13.5 with Streamlit `1.67.0`, `streamlit-stx` `1.1.2`, and FastAPI `0.142.2`)
 - Dependencies listed in [`requirements.txt`](requirements.txt):
   - `streamlit>=1.60,<1.70`
-  - `streamlit-stx>=1.1.2`
+  - `streamlit-stx[app]>=1.1.3`
+  - `fastapi>=0.115`
 
 ### Install & Run Locally
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
+# or run the ASGI app directly:
+python app.py
+# or:
+uvicorn app:app --host 0.0.0.0 --port 8501
 ```
+
+Endpoints on the single server port (`8501`):
+- `/` — Folio Streamlit + `streamlit-stx` editorial UI
+- `/api/health` — FastAPI health JSON (`status`, `service`, `theme`, story counts)
+- `/healthz` — Built-in `stx.App` liveness check
+- `/docs` — FastAPI Swagger UI
+
+### Dual-Mode Entrypoint (`app.py`)
+`app.py` checks `_has_script_run_context()`:
+- When Streamlit runs `app.py` as a UI script (including `AppTest`), `main()` executes `st.navigation(...)`.
+- When imported as an ASGI module (`streamlit run app.py` ASGI discovery, `uvicorn app:app`, or `python app.py`), it builds `streamlit_app = stx.App(APP)`, attaches FastAPI `app = FastAPI(..., lifespan=streamlit_app.lifespan())`, registers `GET /api/health`, and mounts `app.mount("/", streamlit_app)`.
 
 If using a specific Python/conda environment (e.g., `sf`):
 
